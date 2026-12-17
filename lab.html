@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab | KernelLab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="index.html">KernelLab <small>OS LAB</small></a>
+    <div class="links"><a href="index.html">Home</a><a href="learn.html">Learn</a><a href="anatomy.html">Anatomy</a><a href="lab.html" class="active">Lab</a><a href="compare.html">Compare</a></div>
+  </nav>
+  <section class="section">
+    <span class="eyebrow">Interactive laboratory</span>
+    <h2 class="big">Linux Kernel Module Lab</h2>
+    <p class="note">This is a simulation. Commands behave like the real ones, but nothing runs on your computer. Use the terminal, or press the buttons in the module list.</p>
+  </section>
+
+  <section class="card" style="margin-bottom:16px">
+    <h2>Missions <small id="progress"></small></h2>
+    <div class="pbar" aria-hidden="true"><span id="pfill"></span></div>
+    <p class="small muted" style="margin:8px 0 12px">Complete the missions in any order. Press <b>Hint</b> for help or <b>Show me</b> to watch the commands run.</p>
+    <ul id="missions"></ul>
+    <div id="allDone" class="alert done" hidden>All missions complete. You can now load, break and remove kernel modules with confidence.</div>
+    <button class="mini" id="resetMissions" type="button">Reset missions</button>
+  </section>
+
+  <div class="statusbar">
+    <span>Kernel <b>6.8.0-sim</b></span>
+    <span>Uptime <b id="uptime">0 s</b></span>
+    <span>Kernel state <span id="taint" class="badge eating">Clean</span></span>
+    <button class="mini" data-cmd="reboot">Reboot</button>
+  </div>
+
+  <section class="card" style="margin-bottom:16px">
+    <h2>Inside the kernel <small>updates as you type</small></h2>
+    <div class="kmap">
+      <div class="zone"><b>User space</b><div id="uchips" class="kchips"><span class="chip2 ghost">shell</span></div></div>
+      <div class="zone kern"><b>Kernel space</b><div id="kchips" class="kchips"></div></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="card">
+      <h2>Terminal</h2>
+      <div class="terminal" id="term">
+        <div id="termOut"></div>
+        <div class="inputline"><span class="prompt">root@sim:~#</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="Command"></div>
+      </div>
+      <div class="quick">
+        <button class="mini" data-cmd="help">help</button>
+        <button class="mini" data-cmd="lsmod">lsmod</button>
+        <button class="mini" data-cmd="dmesg">dmesg</button>
+        <button class="mini" data-cmd="ls /dev">ls /dev</button>
+        <button class="mini" data-cmd="clear">clear</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Loaded modules <small>like lsmod</small></h2>
+      <table>
+        <thead><tr><th>Module</th><th>Size (bytes)</th><th>Used by</th></tr></thead>
+        <tbody id="loadedBody"></tbody>
+      </table>
+      <h2>Module memory</h2>
+      <div class="membar" id="memBar"></div>
+      <p class="small muted" id="memText"></p>
+      <h2>Kernel log <small>like dmesg</small></h2>
+      <ul id="klog"></ul>
+    </section>
+  </main>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Available modules <small>in /lib/modules/6.8.0-sim</small></h2>
+    <div class="scroll">
+      <table class="cmp">
+        <thead><tr><th>Name</th><th>Depends on</th><th>Licence</th><th>Status</th><th>Try it</th></tr></thead>
+        <tbody id="availBody"></tbody>
+      </table>
+    </div>
+    <p class="small muted">Tip: <b>vfat</b> needs <b>fat</b>, <b>usbhid</b> needs <b>hid</b>. <b>mychar</b> creates /dev/mychar. <b>buggy</b> and <b>proprietary_gpu</b> show what happens when a module goes wrong.</p>
+  </section>
+<div class="pager"><a class="btn ghost" href="anatomy.html">← Anatomy</a><a class="btn" href="compare.html">Compare →</a></div>
+  <footer>Operating Systems Lab · Linux Kernel Modules</footer>
+  <script src="script.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

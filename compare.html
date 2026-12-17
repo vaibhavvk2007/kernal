@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare | KernelLab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="index.html">KernelLab <small>OS LAB</small></a>
+    <div class="links"><a href="index.html">Home</a><a href="learn.html">Learn</a><a href="anatomy.html">Anatomy</a><a href="lab.html">Lab</a><a href="compare.html" class="active">Compare</a></div>
+  </nav>
+  <section class="section">
+    <span class="eyebrow">01 · Comparison</span>
+    <h2 class="big">Where do drivers run?</h2>
+    <p class="muted" style="margin-bottom:12px">Click a column heading to highlight it.</p>
+    <div class="card scroll">
+      <table class="cmp">
+        <thead><tr><th></th><th>Monolithic kernel</th><th>Microkernel</th><th>Linux (monolithic with modules)</th></tr></thead>
+        <tbody>
+          <tr><td><b>Drivers and services</b></td><td>All inside the kernel</td><td>Mostly in user space</td><td>Inside the kernel, but loadable on demand</td></tr>
+          <tr><td><b>Speed</b></td><td>Fast, direct calls</td><td>Slower, message passing</td><td>Fast once loaded</td></tr>
+          <tr><td><b>Safety</b></td><td>A bug can crash everything</td><td>A driver crash is contained</td><td>A buggy module can still crash the kernel</td></tr>
+          <tr><td><b>Flexibility</b></td><td>Rebuild to change</td><td>Easy to add services</td><td>Load and unload without reboot</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2 class="big" style="margin-top:28px">Built-in or loadable?</h2>
+    <div class="card scroll">
+      <table class="cmp">
+        <thead><tr><th></th><th>Built into the kernel</th><th>Loadable module</th></tr></thead>
+        <tbody>
+          <tr><td><b>When it is in memory</b></td><td>Always, from boot</td><td>Only while loaded</td></tr>
+          <tr><td><b>Changing it</b></td><td>Rebuild the kernel and reboot</td><td><code>rmmod</code> and <code>insmod</code></td></tr>
+          <tr><td><b>Needed to boot?</b></td><td>Yes, e.g. the root file system driver</td><td>Not for early boot, unless placed in the initial RAM disk</td></tr>
+          <tr><td><b>Memory cost</b></td><td>Fixed</td><td>Only while loaded</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+<div class="pager"><a class="btn ghost" href="lab.html">← Lab</a><span></span></div>
+  <footer>Operating Systems Lab · Linux Kernel Modules</footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

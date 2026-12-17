@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn | KernelLab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="index.html">KernelLab <small>OS LAB</small></a>
+    <div class="links"><a href="index.html">Home</a><a href="learn.html" class="active">Learn</a><a href="anatomy.html">Anatomy</a><a href="lab.html">Lab</a><a href="compare.html">Compare</a></div>
+  </nav>
+  <section class="section">
+    <span class="eyebrow">01 · The big picture</span>
+    <h2 class="big">What a Linux system is made of</h2>
+    <div class="grid three">
+      <div class="card"><h3>Kernel</h3><p>The core. It manages processes, memory, files and devices, and it runs in <b>kernel mode</b> with full access to the hardware.</p></div>
+      <div class="card"><h3>System libraries</h3><p>A standard set of functions (such as the C library) that programs call. They let applications use the kernel without running in kernel mode themselves.</p></div>
+      <div class="card"><h3>System utilities</h3><p>Programs that do specialised jobs. Some run once (like <code>ls</code> or <code>mkfs</code>), while <b>daemons</b> keep running in the background (like <code>sshd</code> or <code>cron</code>).</p></div>
+    </div>
+    <h3 style="margin-top:22px">Click a layer to explore it</h3>
+    <div class="layers" id="layers">
+      <button class="layer" data-layer="apps"><b>Applications</b><small>User mode</small></button>
+      <button class="layer" data-layer="utils"><b>System utilities</b><small>User mode</small></button>
+      <button class="layer" data-layer="libs"><b>System libraries</b><small>User mode</small></button>
+      <button class="layer kern" data-layer="kernel"><b>Kernel + loaded modules</b><small>Kernel mode</small></button>
+      <button class="layer hw" data-layer="hw"><b>Hardware</b><small>CPU, memory, disks, devices</small></button>
+    </div>
+    <div class="card" id="layerOut" aria-live="polite"><p class="muted">Select a layer above. Notice that only the kernel (and its modules) runs in kernel mode.</p></div>
+    <p class="note wide"><b>Remember:</b> user programs run in <b>user mode</b>. Kernel code, including every loaded kernel module, runs in <b>kernel mode</b>.</p>
+  </section>
+
+  <section class="section">
+    <span class="eyebrow">02 · The problem</span>
+    <h2 class="big">Why not build everything into the kernel?</h2>
+    <div class="grid two">
+      <div class="card">
+        <p>Imagine a kernel with every driver for every device ever made built in. It would be huge, waste memory on drivers you never use, and need a rebuild and reboot every time you plug in something new.</p>
+        <p>Linux solves this with <b>loadable kernel modules</b>. The core kernel stays small, and extra code is loaded only when needed and removed when it is not.</p>
+        <p class="note"><b>Analogy:</b> think of a browser extension. You add or remove a feature without reinstalling the browser.</p>
+      </div>
+      <div class="card">
+        <h3>Without modules</h3>
+        <ul class="steps"><li>Large kernel image</li><li>Rebuild and reboot for every change</li><li>Memory used by unused drivers</li></ul>
+        <h3>With modules</h3>
+        <ul class="steps"><li>Small core kernel</li><li>Load and unload at run time</li><li>Memory used only while loaded</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <span class="eyebrow">03 · Definition</span>
+    <h2 class="big">What is a kernel module?</h2>
+    <div class="card">
+      <p>A <b>kernel module</b> is a piece of kernel code, compiled separately as a <code>.ko</code> file, that can be loaded into and unloaded from the running kernel. Typical modules are <b>device drivers</b>, <b>file systems</b> and <b>network protocols</b>. They live in <code>/lib/modules/&lt;kernel-version&gt;/</code>.</p>
+      <h3>What the kernel provides to support modules</h3>
+      <ol class="steps">
+        <li><b>Module management:</b> loads the module into memory and lets it talk to the rest of the kernel.</li>
+        <li><b>Driver registration:</b> lets a module tell the kernel that a new driver is available.</li>
+        <li><b>Conflict resolution:</b> stops two drivers from claiming the same hardware resource.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <span class="eyebrow">Key terms</span>
+    <h2 class="big">Plain-language glossary</h2>
+    <div class="grid four">
+      <div class="card term"><h3>Kernel space</h3><p>Memory and privilege level where the kernel runs. A bug here can crash the whole system.</p></div>
+      <div class="card term"><h3>Reference count</h3><p>How many users a module has. While it is above zero the module cannot be removed.</p></div>
+      <div class="card term"><h3>Dependency</h3><p>One module needing code from another, such as vfat needing fat.</p></div>
+      <div class="card term"><h3>Tainted kernel</h3><p>A flag showing the kernel loaded non-GPL code or hit a serious error, which makes bug reports harder to trust.</p></div>
+    </div>
+  </section>
+<div class="pager"><a class="btn ghost" href="index.html">← Home</a><a class="btn" href="anatomy.html">Anatomy →</a></div>
+  <footer>Operating Systems Lab · Linux Kernel Modules</footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

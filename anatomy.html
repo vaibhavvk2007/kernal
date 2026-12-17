@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomy | KernelLab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="index.html">KernelLab <small>OS LAB</small></a>
+    <div class="links"><a href="index.html">Home</a><a href="learn.html">Learn</a><a href="anatomy.html" class="active">Anatomy</a><a href="lab.html">Lab</a><a href="compare.html">Compare</a></div>
+  </nav>
+  <section class="section">
+    <span class="eyebrow">01 · Life cycle</span>
+    <h2 class="big">From source file to running code</h2>
+    <div class="flow">
+      <button type="button" class="step" data-detail="You write C code with an init function (runs on load) and an exit function (runs on unload), and register them with module_init and module_exit."><b>1. Write</b><small>hello.c with init and exit functions</small></button><span class="arrow">→</span>
+      <button type="button" class="step" data-detail="The kernel's build system compiles your code against the running kernel's headers and produces a .ko (kernel object) file. The Makefile on this page drives it."><b>2. Build</b><small>make produces hello.ko</small></button><span class="arrow">→</span>
+      <button type="button" class="step" data-detail="insmod copies the .ko into kernel memory and runs the init function. modprobe does the same but loads dependencies first. If init returns non-zero, loading fails."><b>3. Load</b><small>insmod or modprobe runs init</small></button><span class="arrow">→</span>
+      <button type="button" class="step" data-detail="The module's code now runs in kernel mode with full privilege. Its reference count tracks who uses it. A bug here can crash the whole kernel."><b>4. Run</b><small>code works in kernel mode</small></button><span class="arrow">→</span>
+      <button type="button" class="step" data-detail="rmmod runs the exit function and frees the memory, but only if the reference count is zero. Otherwise the kernel refuses."><b>5. Unload</b><small>rmmod runs exit, memory freed</small></button>
+    </div>
+    <div class="card" id="stepOut" aria-live="polite"><p class="muted">Click a step to see what happens.</p></div>
+    <p class="note wide"><b>Important:</b> loading fails if the init function returns a non-zero value. Unloading fails while the reference count is above zero.</p>
+  </section>
+
+  <section class="section">
+    <span class="eyebrow">02 · A first module</span>
+    <h2 class="big">The hello module</h2>
+    <div class="card">
+<pre class="code">#include &lt;linux/init.h&gt;
+#include &lt;linux/module.h&gt;
+#include &lt;linux/kernel.h&gt;
+
+static int __init hello_init(void) {
+    printk(KERN_INFO "Hello, kernel!\n");   <span class="c">/* runs on insmod */</span>
+    return 0;                              <span class="c">/* 0 = success */</span>
+}
+
+static void __exit hello_exit(void) {
+    printk(KERN_INFO "Goodbye, kernel!\n"); <span class="c">/* runs on rmmod */</span>
+}
+
+module_init(hello_init);
+module_exit(hello_exit);
+MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("A simple hello module");</pre>
+      <ul class="steps">
+        <li><code>module_init</code> and <code>module_exit</code> register the functions the kernel calls on load and unload.</li>
+        <li><code>printk</code> writes to the kernel log. Read it with <code>dmesg</code>.</li>
+        <li><code>MODULE_LICENSE("GPL")</code> matters: a non-GPL licence taints the kernel.</li>
+      </ul>
+      <h3>Makefile</h3>
+<pre class="code">obj-m += hello.o
+all:
+	make -C /lib/modules/$(shell uname -r)/build M=$(PWD) modules
+clean:
+	make -C /lib/modules/$(shell uname -r)/build M=$(PWD) clean</pre>
+    </div>
+  </section>
+
+  <section class="section">
+    <span class="eyebrow">03 · A device driver</span>
+    <h2 class="big">How a char device module is wired up</h2>
+    <div class="card">
+<pre class="code">static struct file_operations fops = {
+    .owner   = THIS_MODULE,   <span class="c">/* lets the kernel count users of this module */</span>
+    .open    = dev_open,
+    .read    = dev_read,
+    .write   = dev_write,
+    .release = dev_release,
+};
+
+static int __init mychar_init(void) {
+    major = register_chrdev(0, "mychar", &amp;fops);  <span class="c">/* 0 = kernel picks a major number */</span>
+    if (major &lt; 0) return major;                    <span class="c">/* load fails */</span>
+    printk(KERN_INFO "mychar: registered with major %d\n", major);
+    return 0;
+}
+
+static void __exit mychar_exit(void) {
+    unregister_chrdev(major, "mychar");
+}</pre>
+      <p>When a program opens <code>/dev/mychar</code>, the kernel looks up the major number and calls the module's <code>open</code> function. While the file stays open, the module's reference count is above zero, so <code>rmmod</code> refuses. You will see this in the lab.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <span class="eyebrow">04 · Commands</span>
+    <h2 class="big">Managing modules</h2>
+    <div class="card scroll">
+      <table class="cmp">
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>lsmod</code></td><td>Lists loaded modules with size and the "Used by" count (read from <code>/proc/modules</code>).</td></tr>
+          <tr><td><code>insmod x.ko</code></td><td>Inserts one module. It does not resolve dependencies, so it fails if they are missing.</td></tr>
+          <tr><td><code>rmmod x</code></td><td>Removes a module. It fails if the module is in use.</td></tr>
+          <tr><td><code>modprobe x</code></td><td>Loads a module and its dependencies, using the map built by <code>depmod</code> (<code>modules.dep</code>).</td></tr>
+          <tr><td><code>modprobe -r x</code></td><td>Removes a module and the dependencies nothing else is using.</td></tr>
+          <tr><td><code>modinfo x</code></td><td>Shows licence, description, author and dependencies.</td></tr>
+          <tr><td><code>dmesg</code></td><td>Prints the kernel log, including <code>printk</code> messages.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<div class="pager"><a class="btn ghost" href="learn.html">← Learn</a><a class="btn" href="lab.html">Lab →</a></div>
+  <footer>Operating Systems Lab · Linux Kernel Modules</footer>
+
+  <script src="site.js"></script>
+</body>
+</html>
